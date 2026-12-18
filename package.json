@@ -1,0 +1,43 @@
+{
+  "name": "rias-ai",
+  "version": "1.0.1",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.riasai.app",
+    "productName": "Rias AI",
+    "files": [
+      "**/*",
+      "!dist/**/*",
+      "!*.vbs",
+      "!*.bat"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tuhartics",
+        "repo": "rias-ai"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Rias AI"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "latest"
+  }
+}

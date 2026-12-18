@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rias AI ✨ — Аніме Помічниця</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='55%25' stop-color='%23c026d3'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ccircle cx='22' cy='20' r='6' fill='white' fill-opacity='0.35'/%3E%3Cpath d='M32 14l4.2 11.8L48 30l-11.8 4.2L32 46l-4.2-11.8L16 30l11.8-4.2z' fill='%23fff5f7'/%3E%3C/svg%3E"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Comfortaa:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,700;1,500&family=Nunito:wght@500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bubble-bg: rgba(28, 18, 52, 0.44);
+      --bubble-sub: rgba(42, 26, 76, 0.36);
+      --bubble-border: rgba(233, 213, 255, 0.30);
+      --bubble-glow: rgba(168, 85, 247, 0.18);
+      --accent-from: #e11d48;
+      --accent-via: #c026d3;
+      --accent-to: #7c3aed;
+      --user-bubble-bg: linear-gradient(135deg, rgba(192, 38, 211, 0.76), rgba(124, 58, 237, 0.80));
+      --bubble-blur: 18px;
+      --anime-bg-image: radial-gradient(circle at 20% 15%, #581c87 0%, #311042 38%, #1e1b4b 72%, #130b2e 100%);
+      --anime-dim: 0.22;
+      --app-font: "Nunito", "Inter", system-ui, -apple-system, sans-serif;
+      --app-display-font: "Nunito", "Inter", sans-serif;
+      --chat-font-size: 15px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background: transparent !important;
+      font-family: var(--app-font);
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      color: #faf5ff;
+      overflow: hidden;
+    }
+
+    .font-display { font-family: var(--app-display-font); }
+    code, pre { font-family: "JetBrains Mono", monospace; }
+    .chat-bubble-text { font-size: var(--chat-font-size); }
+
+    body.font-caveat .chat-bubble-text {
+      font-size: calc(var(--chat-font-size) * 1.24);
+      line-height: 1.38;
+    }
+
+    .anime-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-image: var(--anime-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 2rem;
+      transition: background-image 0.35s ease;
+    }
+
+    .anime-dim-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(236, 72, 153, 0.22), transparent 52%),
+        radial-gradient(circle at 82% 85%, rgba(139, 92, 246, 0.22), transparent 52%),
+        rgba(12, 8, 28, var(--anime-dim));
+      border-radius: 2rem;
+      pointer-events: none;
+      transition: background 0.3s ease;
+    }
+
+    #appShell {
+      position: relative;
+      border-radius: 2rem;
+      overflow: hidden;
+    }
+
+    .drag-handle {
+      -webkit-app-region: drag;
+      cursor: grab;
+    }
+
+    .glass-bubble {
+      background: var(--bubble-bg);
+      backdrop-filter: blur(var(--bubble-blur)) saturate(155%);
+      -webkit-backdrop-filter: blur(var(--bubble-blur)) saturate(155%);
+      border: 1px solid var(--bubble-border);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.26),
+        inset 0 -8px 20px var(--bubble-glow);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-pill {
+      background: var(--bubble-sub);
+      backdrop-filter: blur(calc(var(--bubble-blur) * 0.85)) saturate(145%);
+      -webkit-backdrop-filter: blur(calc(var(--bubble-blur) * 0.85)) saturate(145%);
+      border: 1px solid var(--bubble-border);
+      box-shadow:
+        0 6px 20px rgba(6, 3, 18, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .tab-pill-active,
+    .mode-pill-active {
+      background: linear-gradient(135deg, var(--accent-from), var(--accent-via), var(--accent-to));
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 8px 22px rgba(192, 38, 211, 0.36),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .accent-btn {
+      background: linear-gradient(135deg, var(--accent-from), var(--accent-via), var(--accent-to));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.36);
+    }
+
+    .user-bubble {
+      background: var(--user-bubble-bg);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .bubble-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .bubble-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 9999px; }
+    .bubble-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); border-radius: 9999px; }
+    .bubble-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.46); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"].bubble-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+    }
+
+    input[type="range"].bubble-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    @keyframes avatarIdleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes avatarThinkingBounce {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { transform: translateY(-6px) scale(1.04); box-shadow: 0 0 24px 6px rgba(232, 121, 249, 0.55); }
+    }
+
+    @keyframes recordingPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.72); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+    }
+
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .msg-animate {
+      animation: msgPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    button {
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: scale(0.96); }
+
+    .avatar-idle { animation: avatarIdleFloat 4.5s ease-in-out infinite; }
+    .avatar-thinking { animation: avatarThinkingBounce 1.15s ease-in-out infinite; }
+
+    .recording-pulse {
+      background: linear-gradient(135deg, #f43f5e, #e11d48, #be123c) !important;
+      border-color: rgba(255, 255, 255, 0.85) !important;
+      animation: recordingPulse 1.35s ease-in-out infinite;
+    }
+
+    #floatingAvatarWidget {
+      position: fixed;
+      width: 76px;
+      height: 76px;
+      border-radius: 9999px;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent-from), var(--accent-via), var(--accent-to));
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.65), 0 0 42px rgba(124, 58, 237, 0.45), 0 12px 28px rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    #floatingAvatarWidget:hover { transform: scale(1.07); }
+    #floatingAvatarWidget.dragging { cursor: grabbing; transform: scale(1.05); transition: none; }
+    #floatingAvatarWidget img { pointer-events: none; }
+
+    .msg-content p { margin: 0 0 0.5rem 0; }
+    .msg-content p:last-child { margin-bottom: 0; }
+    .msg-content ul { margin: 0.35rem 0 0.5rem 1.2rem; list-style-type: disc; }
+    .msg-content li { margin-bottom: 0.2rem; }
+
+    .inline-code {
+      background: rgba(15, 10, 32, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 0.45rem;
+      padding: 0.1rem 0.4rem;
+      font-size: 0.86em;
+      color: #f5d0fe;
+    }
+
+    .code-block-wrap {
+      margin: 0.6rem 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: rgba(10, 7, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .code-block-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.45rem 0.75rem;
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.72rem;
+      color: #e9d5ff;
+    }
+
+    .code-block-wrap pre {
+      margin: 0;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #f8fafc;
+      max-height: 440px;
+    }
+
+    header { -webkit-app-region: drag; }
+    header button, header a, header input, header select { -webkit-app-region: no-drag; }
+  </style>
+</head>
+<body class="p-0 m-0 flex items-center justify-center overflow-hidden">
+  <div
+    id="toastBox"
+    role="status"
+    aria-live="polite"
+    class="fixed top-3 right-3 z-50 hidden max-w-xs sm:max-w-sm rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-white glass-bubble border border-white/30 shadow-2xl"
+  ></div>
+
+  <div
+    id="floatingAvatarWidget"
+    role="button"
+    tabindex="0"
+    aria-label="Розгорнути Ріас"
+    title="Клікни, щоб відкрити Ріас (або перетягни в будь-який куточок)"
+    class="hidden avatar-idle flex items-center justify-center"
+    style="right: 24px; bottom: 24px;"
+  >
+    <div class="w-full h-full rounded-full overflow-hidden border-2 border-white/80 bg-purple-950/80">
+      <img id="floatingAvatarImg" alt="Плаваюча аватарка Ріас" class="w-full h-full object-cover" />
+    </div>
+    <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 border-2 border-white flex items-center justify-center text-[10px] shadow-md pointer-events-none" aria-hidden="true">✨</span>
+  </div>
+
+  <div id="imageModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Перегляд зображення">
+    <div class="relative max-w-5xl w-full flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between gap-2">
+        <span id="imageModalCaption" class="text-xs sm:text-sm text-white/90 truncate font-medium"></span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modalDownloadImgBtn" type="button" class="accent-btn rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:brightness-110 cursor-pointer">⬇️ Завантажити</button>
+          <button id="closeImageModalBtn" type="button" class="glass-pill rounded-full w-9 h-9 flex items-center justify-center text-white hover:bg-white/20 cursor-pointer" aria-label="Закрити">✕</button>
+        </div>
+      </div>
+      <div class="glass-bubble rounded-[1.5rem] p-2 sm:p-3 max-h-[82vh] overflow-hidden flex items-center justify-center">
+        <img id="imageModalImg" alt="Згенероване зображення" class="max-w-full max-h-[76vh] rounded-2xl object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <div id="codePreviewModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Прев'ю HTML-коду">
+    <div class="glass-bubble w-full max-w-5xl h-[86vh] rounded-[1.75rem] flex flex-col overflow-hidden border border-white/30">
+      <div class="flex items-center justify-between px-4 py-3 bg-white/10 border-b border-white/15">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-white"><span>▶️</span><span>Живий перегляд HTML-коду</span></div>
+        <button id="closeCodePreviewBtn" type="button" class="glass-pill rounded-full px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">✕ Закрити</button>
+      </div>
+      <iframe id="codePreviewFrame" title="HTML Прев'ю" sandbox="allow-scripts allow-forms allow-modals" class="w-full flex-1 bg-white"></iframe>
+    </div>
+  </div>
+
+  <div id="appShell" class="glass-bubble w-full max-w-6xl h-full max-h-full rounded-[2rem] p-3.5 sm:p-5 md:p-6 flex flex-col gap-3 overflow-hidden">
+    <div id="animeBackdrop" class="anime-backdrop" aria-hidden="true"></div>
+    <div id="animeDimOverlay" class="anime-dim-overlay" aria-hidden="true"></div>
+
+    <div class="drag-handle w-full h-4 -mt-2 mb-1 flex items-center justify-center shrink-0" title="Тягни сюди, щоб перемістити вікно">
+      <span class="w-16 h-1.5 rounded-full bg-white/30"></span>
+    </div>
+
+    <header class="shrink-0 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="headerAvatarRing" class="avatar-idle w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-pink-300/75 shadow-lg shrink-0 bg-purple-950/60">
+          <img id="headerAvatarImg" alt="Аватар Ріас" class="w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="assistantDisplayName" class="font-display text-base sm:text-xl font-extrabold tracking-tight text-white truncate">Ріас ✨</h1>
+            <span id="keyStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 whitespace-nowrap">Потрібен ключ</span>
+          </div>
+          <p id="headerSubtitle" class="text-xs text-white/75 truncate">Аніме-помічниця: чат, голос та написання коду</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <nav aria-label="Вкладки" class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-tab="chat" class="tab-btn tab-pill-active px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer"><span>💬</span><span>Чат</span></button>
+          <button type="button" data-tab="persona" class="tab-btn glass-pill px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white/90 hover:text-white flex items-center gap-1.5 cursor-pointer"><span>🎭</span><span class="hidden sm:inline">Персонаж</span></button>
+          <button type="button" data-tab="bg" class="tab-btn glass-pill px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white/90 hover:text-white flex items-center gap-1.5 cursor-pointer"><span>🎨</span><span class="hidden sm:inline">Шрифт і фон</span></button>
+          <button type="button" data-tab="key" class="tab-btn glass-pill px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white/90 hover:text-white flex items-center gap-1.5 cursor-pointer"><span>🔑</span><span class="hidden sm:inline">Ключ</span></button>
+        </nav>
+
+        <button id="toggleQuickBarBtn" type="button" title="Показати/сховати швидку панель" class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm hover:scale-105 active:scale-95 cursor-pointer">🫧</button>
+        <button id="toggleCompactBtn" type="button" title="Компактний режим" class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm hover:scale-105 active:scale-95 cursor-pointer">🪟</button>
+        <button id="minimizeToAvatarBtn" type="button" title="Згорнути в плаваючу аватарку" aria-label="Згорнути в плаваючу аватарку" class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm hover:scale-105 active:scale-95 cursor-pointer">🗗</button>
+        <button id="pinBtn" type="button" title="Закріпити поверх усіх вікон" aria-label="Закріпити поверх усіх вікон" class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm hover:scale-105 active:scale-95 cursor-pointer" style="opacity: 0.55;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 17v5"/>
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+          </svg>
+        </button>
+        <button id="minWinBtn" type="button" title="Згорнути вікно" aria-label="Згорнути" class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm hover:scale-105 active:scale-95 cursor-pointer">—</button>
+        <button id="maxWinBtn" type="button" title="На весь екран" aria-label="На весь екран" class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm hover:scale-105 active:scale-95 cursor-pointer">□</button>
+        <button id="closeAppBtn" type="button" title="Закрити Rias AI" aria-label="Закрити" class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm hover:bg-rose-500/80 hover:scale-105 active:scale-95 cursor-pointer">✕</button>
+      </div>
+    </header>
+
+    <section id="quickGlassBar" aria-label="Швидкі налаштування скла та шрифту" class="shrink-0 glass-pill rounded-[1.5rem] xl:rounded-full px-3.5 sm:px-5 py-2 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 xl:gap-4">
+      <div class="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
+        <span class="text-xs font-semibold text-white/85">Скло:</span>
+        <div class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Колір скла">
+          <button type="button" data-theme="purple" class="theme-swatch px-2.5 py-1 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer"><span class="w-3 h-3 rounded-full bg-purple-500 border border-white/70"></span><span>Фіолетовий</span></button>
+          <button type="button" data-theme="clear" class="theme-swatch px-2.5 py-1 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer"><span class="w-3 h-3 rounded-full bg-white/30 border border-white"></span><span>Прозорий</span></button>
+          <button type="button" data-theme="pink" class="theme-swatch px-2.5 py-1 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer"><span class="w-3 h-3 rounded-full bg-pink-500 border border-white/70"></span><span>Рожевий</span></button>
+          <button type="button" data-theme="blue" class="theme-swatch px-2.5 py-1 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer"><span class="w-3 h-3 rounded-full bg-sky-500 border border-white/70"></span><span>Синій</span></button>
+        </div>
+
+        <div class="flex items-center gap-1.5 ml-auto sm:ml-1">
+          <label for="quickFontSelect" class="text-xs font-semibold text-white/85 whitespace-nowrap">🔤 Шрифт:</label>
+          <select id="quickFontSelect" class="glass-pill rounded-full px-3 py-1 text-xs font-semibold text-white bg-[#1e123b]/90 outline-none cursor-pointer">
+            <option value="nunito">Nunito (М'який)</option>
+            <option value="comfortaa">Comfortaa (Округлий)</option>
+            <option value="rubik">Rubik (Сучасний)</option>
+            <option value="lora">Lora (Елегантний)</option>
+            <option value="jetbrains">JetBrains Mono (Код)</option>
+            <option value="caveat">Caveat (Рукописний)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 flex-1">
+        <div class="flex items-center gap-2 flex-1">
+          <span class="text-xs text-white/85 whitespace-nowrap">Щільність:</span>
+          <input id="quickOpacitySlider" type="range" min="0" max="85" value="44" class="bubble-slider w-full" />
+          <span id="quickOpacityValue" class="text-xs font-semibold text-white w-9 text-right">44%</span>
+        </div>
+        <div class="flex items-center gap-2 flex-1">
+          <span class="text-xs text-white/85 whitespace-nowrap">Розмиття:</span>
+          <input id="quickBlurSlider" type="range" min="0" max="36" value="18" class="bubble-slider w-full" />
+          <span id="quickBlurValue" class="text-xs font-semibold text-white w-10 text-right">18px</span>
+        </div>
+      </div>
+    </section>
+
+    <main id="panel-chat" class="tab-panel flex-1 flex flex-col gap-2.5 min-h-0 overflow-hidden">
+      <div class="flex-1 flex gap-3 min-h-0 overflow-hidden">
+        <aside id="riasSideCard" class="hidden lg:flex w-60 xl:w-64 shrink-0 min-h-0 overflow-y-auto bubble-scroll glass-pill rounded-[1.85rem] p-3.5 flex-col items-center justify-between text-center gap-2.5">
+          <div class="w-full flex flex-col items-center gap-2">
+            <div id="sideAvatarFrame" class="avatar-idle w-36 h-36 xl:w-40 xl:h-40 rounded-[1.5rem] overflow-hidden border-2 border-pink-200/55 shadow-xl bg-purple-950/50 shrink-0">
+              <img id="sideAvatarImg" alt="Портрет Ріас" class="w-full h-full object-cover" />
+            </div>
+            <div>
+              <div id="sideCharacterName" class="font-display text-lg font-extrabold text-white">Ріас ✨</div>
+              <span id="sideCharacterTag" class="inline-block mt-0.5 text-[11px] font-semibold px-3 py-0.5 rounded-full bg-pink-500/25 text-pink-100 border border-pink-300/35">Турботлива Семпай</span>
+            </div>
+          </div>
+          <div class="w-full glass-bubble rounded-[1.25rem] p-2.5 text-xs text-white/85 leading-relaxed">
+            «Я можу просто побалакати, послухати твій голос або написати чистий робочий код. Обери режим нижче! 💕»
+          </div>
+          <button type="button" data-jump-tab="persona" class="w-full glass-pill rounded-full py-2 px-3 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer">🎭 Змінити образ / аватар</button>
+        </aside>
+
+        <div id="chatMessages" class="bubble-scroll flex-1 min-h-0 overflow-y-auto rounded-[1.85rem] p-3 sm:p-4 glass-pill flex flex-col gap-3"></div>
+      </div>
+
+      <div class="shrink-0 flex flex-col gap-2 relative z-10">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-mode="chat" class="mode-btn mode-pill-active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"><span>💬</span><span>Чат</span></button>
+            <button type="button" data-mode="code" class="mode-btn glass-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white/90 hover:text-white flex items-center gap-1.5 cursor-pointer whitespace-nowrap"><span>💻</span><span>Код</span></button>
+          </div>
+        </div>
+
+        <div id="quickPromptsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <div id="imgPreviewBar" class="hidden items-center gap-2.5 glass-pill rounded-2xl px-3 py-2 self-start"></div>
+
+        <form id="chatForm" class="flex items-center gap-2">
+          <button id="clearChatBtn" type="button" title="Очистити історію чату" class="glass-pill w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base hover:scale-105 active:scale-95 shrink-0 cursor-pointer">🧹</button>
+          <input id="chatImageInput" type="file" accept="image/*" class="hidden" />
+          <button id="attachImgBtn" type="button" title="Прикріпити фото тесту або зображення" aria-label="Прикріпити фото" class="glass-pill w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base hover:scale-105 active:scale-95 shrink-0 cursor-pointer">📎</button>
+          <input id="messageInput" type="text" placeholder="Напиши Ріас або прикріпи фото..." autocomplete="off" class="glass-pill flex-1 min-w-0 rounded-full px-4 sm:px-5 py-3 text-sm sm:text-base text-white placeholder-white/55 outline-none focus:ring-2 focus:ring-pink-300/60" />
+          <button id="voiceInputBtn" type="button" title="Голосовий ввод (Українська)" aria-label="Голосовий ввод (Українська)" aria-pressed="false" class="glass-pill w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base hover:scale-105 active:scale-95 shrink-0 cursor-pointer transition-all">🎙️</button>
+          <button id="sendMessageBtn" type="submit" class="accent-btn rounded-full px-4 sm:px-6 py-3 text-sm sm:text-base font-semibold text-white hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer">
+            <span id="sendBtnLabel" class="hidden sm:inline">Надіслати</span>
+            <span id="sendBtnIcon">💌</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <section id="panel-persona" class="tab-panel hidden flex-1 min-h-0 overflow-y-auto bubble-scroll rounded-[1.85rem] p-4 sm:p-6 glass-pill">
+      <div class="max-w-3xl mx-auto flex flex-col gap-5">
+        <div class="glass-bubble rounded-[1.75rem] p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h3 class="text-sm sm:text-base font-bold text-white">1. Аватарка помічниці</h3></div>
+            <label for="avatarFileInput" class="accent-btn rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-white text-center cursor-pointer">📁 Завантажити файл</label>
+            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div id="avatarPresetsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="avatarUrlInput" type="text" placeholder="Або встав посилання на картинку (https://...)" class="glass-pill flex-1 rounded-full px-4 py-2.5 text-xs sm:text-sm text-white outline-none" />
+            <button id="applyAvatarUrlBtn" type="button" class="glass-pill rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-white cursor-pointer">Застосувати URL</button>
+          </div>
+        </div>
+
+        <div class="glass-bubble rounded-[1.75rem] p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-persona-preset="rias" class="persona-preset-btn glass-pill px-3 py-1 rounded-full text-xs font-semibold text-pink-200 cursor-pointer">❤️ Ріас (Семпай)</button>
+            <button type="button" data-persona-preset="tsundere" class="persona-preset-btn glass-pill px-3 py-1 rounded-full text-xs font-semibold text-white/85 cursor-pointer">💢 Мила Цундере</button>
+            <button type="button" data-persona-preset="gamer" class="persona-preset-btn glass-pill px-3 py-1 rounded-full text-xs font-semibold text-white/85 cursor-pointer">🎮 Геймерка-подруга</button>
+          </div>
+          <input id="personaNameInput" type="text" class="glass-pill w-full rounded-full px-4 py-2.5 text-sm text-white outline-none" />
+          <textarea id="personaPromptInput" rows="4" class="glass-pill w-full rounded-[1.35rem] p-3.5 text-xs sm:text-sm text-white outline-none"></textarea>
+          <div class="flex flex-wrap gap-2.5">
+            <button id="savePersonaBtn" type="button" class="accent-btn rounded-full px-6 py-2.5 text-xs sm:text-sm font-semibold text-white cursor-pointer">💾 Зберегти характер</button>
+            <button id="resetPersonaBtn" type="button" class="glass-pill rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-white/90 cursor-pointer">↺ Стандартна Ріас</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-bg" class="tab-panel hidden flex-1 min-h-0 overflow-y-auto bubble-scroll rounded-[1.85rem] p-4 sm:p-6 glass-pill">
+      <div class="max-w-3xl mx-auto flex flex-col gap-5">
+        <div class="glass-bubble rounded-[1.75rem] p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-font-size="small" class="font-size-btn glass-pill px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Дрібний</button>
+            <button type="button" data-font-size="medium" class="font-size-btn glass-pill px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Середній</button>
+            <button type="button" data-font-size="large" class="font-size-btn glass-pill px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Великий</button>
+          </div>
+          <div id="fontCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="glass-bubble rounded-[1.75rem] p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label for="bgUrlInput" class="text-sm font-bold text-white">Аніме-картинка на фон</label>
+            <label for="bgFileInput" class="glass-pill rounded-full px-4 py-1.5 text-xs font-semibold text-white cursor-pointer">🖼️ Обрати фон з ПК</label>
+            <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+          </div>
+          <input id="bgUrlInput" type="text" placeholder="https://..." class="glass-pill w-full rounded-full px-4 py-2.5 text-sm text-white outline-none" />
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-white/90">Затемнення: <strong id="dimValueLabel">22%</strong></span>
+            <input id="dimSlider" type="range" min="0" max="85" value="22" class="bubble-slider w-60" />
+          </div>
+          <div class="flex gap-2.5">
+            <button id="saveBgBtn" type="button" class="accent-btn rounded-full px-6 py-2.5 text-xs sm:text-sm font-semibold text-white cursor-pointer">✨ Зберегти фон</button>
+            <button id="resetBgBtn" type="button" class="glass-pill rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-white/90 cursor-pointer">↺ Стандартний градієнт</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-key" class="tab-panel hidden flex-1 min-h-0 overflow-y-auto bubble-scroll rounded-[1.85rem] p-4 sm:p-6 glass-pill">
+      <div class="max-w-2xl mx-auto flex flex-col gap-5">
+        <div class="glass-bubble rounded-[1.75rem] p-4 sm:p-6 flex flex-col gap-4">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="apiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" class="glass-pill flex-1 rounded-full px-4 py-3 text-sm text-white outline-none" />
+            <button id="toggleKeyVisibilityBtn" type="button" class="glass-pill rounded-full px-4 py-3 text-xs sm:text-sm font-semibold text-white cursor-pointer">👁 Показати</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select id="chatModelSelect" class="glass-pill rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1e123b]/95 cursor-pointer">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+            </select>
+            <select id="imageModelSelect" class="glass-pill rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1e123b]/95 cursor-pointer">
+              <option value="imagen-4.0-generate-001">imagen-4.0-generate-001</option>
+              <option value="imagen-4.0-fast-generate-001">imagen-4.0-fast-generate-001</option>
+              <option value="gemini-2.5-flash-image">gemini-2.5-flash-image</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button id="refreshModelsBtn" type="button" class="glass-pill rounded-full px-4 py-2 text-xs font-semibold text-pink-200 cursor-pointer">🔄 Оновити список моделей</button>
+            <button id="saveKeyBtn" type="button" class="accent-btn rounded-full px-6 py-2.5 text-xs sm:text-sm font-semibold text-white cursor-pointer">💾 Зберегти ключ і моделі</button>
+            <button id="clearKeyBtn" type="button" class="glass-pill rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold text-rose-200 cursor-pointer">🗑 Видалити ключ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div
+      id="resizeHandle"
+      title="Тягни, щоб змінити розмір вікна"
+      style="position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; cursor: nwse-resize; z-index: 40; -webkit-app-region: no-drag; display: flex; align-items: flex-end; justify-content: flex-end; opacity: 0.7;"
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M13 3L3 13M13 7.5L7.5 13M13 12L12 13" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      apiKey: "rias_ai_gemini_api_key_v3",
+      chatModel: "rias_ai_chat_model_v4",
+      imageModel: "rias_ai_image_model_v4",
+      bgUrl: "rias_ai_bg_url_v3",
+      bgDim: "rias_ai_bg_dim_v3",
+      glassTheme: "rias_ai_glass_theme_v3",
+      glassOpacity: "rias_ai_glass_opacity_v3",
+      glassBlur: "rias_ai_glass_blur_v3",
+      fontFamily: "rias_ai_font_family_v3",
+      fontSize: "rias_ai_font_size_v3",
+      personaName: "rias_ai_persona_name_v3",
+      personaPrompt: "rias_ai_persona_prompt_v3",
+      personaTag: "rias_ai_persona_tag_v3",
+      avatarSrc: "rias_ai_avatar_src_v3",
+      chatHistory: "rias_ai_chat_history_v4",
+      compactMode: "rias_ai_compact_mode_v3",
+      quickBarHidden: "rias_ai_quick_bar_hidden_v3"
+    };
+
+    const DEFAULT_BG_CSS = "radial-gradient(circle at 20% 15%, #581c87 0%, #311042 38%, #1e1b4b 72%, #130b2e 100%)";
+    const MODE_CHIPS = {
+      chat: ["Розкажи цікавий факт про аніме 🌸", "Придумай ідею для відео або стріму", "Дай пораду для гарного настрою", "Поясни квантову фізику просто"],
+      code: ["Напиши красивий HTML-калькулятор у скляному стилі", "Створи міні-гру Змійка в одному HTML файлі", "Напиши Python скрипт для сортування файлів", "Зроби адаптивну HTML-картку профілю"]
+    };
+    const LANG_EXTENSIONS = { html: "html", htm: "html", css: "css", javascript: "js", js: "js", python: "py", py: "py", json: "json" };
+
+    const FONT_OPTIONS = {
+      nunito: { id: "nunito", name: "Nunito", badge: "М'який", sample: "Привіт! Я Ріас ✨", stack: '"Nunito", "Inter", sans-serif', displayStack: '"Nunito", sans-serif' },
+      comfortaa: { id: "comfortaa", name: "Comfortaa", badge: "Округлий", sample: "Привіт! Я Ріас ✨", stack: '"Comfortaa", sans-serif', displayStack: '"Comfortaa", sans-serif' },
+      rubik: { id: "rubik", name: "Rubik", badge: "Сучасний", sample: "Привіт! Я Ріас ✨", stack: '"Rubik", sans-serif', displayStack: '"Rubik", sans-serif' },
+      lora: { id: "lora", name: "Lora", badge: "Елегантний", sample: "Привіт! Я Ріас ✨", stack: '"Lora", serif', displayStack: '"Lora", serif' },
+      jetbrains: { id: "jetbrains", name: "JetBrains Mono", badge: "Код", sample: "Привіт! Я Ріас ✨", stack: '"JetBrains Mono", monospace', displayStack: '"JetBrains Mono", monospace' },
+      caveat: { id: "caveat", name: "Caveat", badge: "Рукописний", sample: "Привіт! Я Ріас ✨", stack: '"Caveat", cursive', displayStack: '"Caveat", cursive' }
+    };
+
+    const FONT_SIZE_OPTIONS = { small: "13.5px", medium: "15px", large: "17px" };
+    const DEFAULT_PERSONA = {
+      name: "Ріас ✨",
+      tag: "Турботлива Семпай",
+      prompt: "Тебе звати Ріас (Rias). Ти харизматична, елегантна, тепла та турботлива аніме-дівчина помічниця. Спілкуйся природною українською мовою."
+    };
+
+    const PERSONA_PRESETS = {
+      rias: DEFAULT_PERSONA,
+      tsundere: { name: "Ріас (Цундере) 💢", tag: "Мила Цундере", prompt: "Тебе звати Ріас. У тебе характер милої аніме-цундере, але ти даєш точні відповіді українською." },
+      gamer: { name: "Ріас GG 🎮", tag: "Геймерка-подруга", prompt: "Тебе звати Ріас. Ти енергійна аніме-геймерка та техно-подруга." }
+    };
+
+    function createAnimeSvgDataUri(hairMain, hairDark, eyeColor, bgStart, bgEnd, sparkleColor) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bgStart}"/><stop offset="100%" stop-color="${bgEnd}"/></linearGradient></defs><rect width="240" height="240" fill="url(#bg)"/><circle cx="120" cy="120" r="82" fill="${hairMain}" fill-opacity="0.35"/><text x="120" y="135" text-anchor="middle" fill="#fff" font-size="44">✨</text></svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const AVATAR_PRESETS = [
+      { id: "rias-crimson", label: "Ріас (Багряна)", src: createAnimeSvgDataUri("#e11d48", "#881337", "#059669", "#3b0764", "#831843", "#fde047") },
+      { id: "rias-violet", label: "Аметист", src: createAnimeSvgDataUri("#9333ea", "#4c1d95", "#ec4899", "#1e1b4b", "#581c87", "#f5d0fe") },
+      { id: "rias-sakura", label: "Сакура", src: createAnimeSvgDataUri("#f472b6", "#be185d", "#7c3aed", "#4c0519", "#701a75", "#ffffff") },
+      { id: "rias-cyber", label: "Неон Синя", src: createAnimeSvgDataUri("#38bdf8", "#1d4ed8", "#f43f5e", "#082f49", "#1e1b4b", "#bae6fd") }
+    ];
+
+    const GLASS_THEMES = {
+      purple: { rgbMain: "28, 18, 52", rgbSub: "42, 26, 76", border: "rgba(233, 213, 255, 0.30)", glow: "rgba(168, 85, 247, 0.18)", accentFrom: "#e11d48", accentVia: "#c026d3", accentTo: "#7c3aed", userBubble: "linear-gradient(135deg, rgba(192, 38, 211, 0.74), rgba(124, 58, 237, 0.78))" },
+      clear: { rgbMain: "255, 255, 255", rgbSub: "255, 255, 255", border: "rgba(255, 255, 255, 0.40)", glow: "rgba(255, 255, 255, 0.08)", accentFrom: "#f43f5e", accentVia: "#d946ef", accentTo: "#6366f1", userBubble: "linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15))" },
+      pink: { rgbMain: "56, 16, 42", rgbSub: "76, 22, 56", border: "rgba(251, 207, 232, 0.36)", glow: "rgba(244, 114, 182, 0.20)", accentFrom: "#f43f5e", accentVia: "#ec4899", accentTo: "#c026d3", userBubble: "linear-gradient(135deg, rgba(244, 63, 94, 0.76), rgba(219, 39, 119, 0.78))" },
+      blue: { rgbMain: "12, 28, 58", rgbSub: "18, 40, 82", border: "rgba(186, 230, 253, 0.34)", glow: "rgba(56, 189, 248, 0.18)", accentFrom: "#0284c7", accentVia: "#3b82f6", accentTo: "#6366f1", userBubble: "linear-gradient(135deg, rgba(2, 132, 199, 0.76), rgba(79, 70, 229, 0.78))" }
+    };
+
+    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+    const tabPanels = {
+      chat: document.getElementById("panel-chat"),
+      persona: document.getElementById("panel-persona"),
+      bg: document.getElementById("panel-bg"),
+      key: document.getElementById("panel-key")
+    };
+    const toastBox = document.getElementById("toastBox");
+    const keyStatusBadge = document.getElementById("keyStatusBadge");
+    const quickGlassBar = document.getElementById("quickGlassBar");
+    const toggleQuickBarBtn = document.getElementById("toggleQuickBarBtn");
+    const toggleCompactBtn = document.getElementById("toggleCompactBtn");
+    const minimizeToAvatarBtn = document.getElementById("minimizeToAvatarBtn");
+    const minWinBtn = document.getElementById("minWinBtn");
+    const maxWinBtn = document.getElementById("maxWinBtn");
+    const closeAppBtn = document.getElementById("closeAppBtn");
+    const appShell = document.getElementById("appShell");
+    const floatingAvatarWidget = document.getElementById("floatingAvatarWidget");
+    const floatingAvatarImg = document.getElementById("floatingAvatarImg");
+    const imageModal = document.getElementById("imageModal");
+    const imageModalImg = document.getElementById("imageModalImg");
+    const imageModalCaption = document.getElementById("imageModalCaption");
+    const modalDownloadImgBtn = document.getElementById("modalDownloadImgBtn");
+    const closeImageModalBtn = document.getElementById("closeImageModalBtn");
+    const codePreviewModal = document.getElementById("codePreviewModal");
+    const codePreviewFrame = document.getElementById("codePreviewFrame");
+    const closeCodePreviewBtn = document.getElementById("closeCodePreviewBtn");
+    const quickOpacitySlider = document.getElementById("quickOpacitySlider");
+    const quickOpacityValue = document.getElementById("quickOpacityValue");
+    const quickBlurSlider = document.getElementById("quickBlurSlider");
+    const quickBlurValue = document.getElementById("quickBlurValue");
+    const quickFontSelect = document.getElementById("quickFontSelect");
+    const fontCardsGrid = document.getElementById("fontCardsGrid");
+    const headerAvatarRing = document.getElementById("headerAvatarRing");
+    const headerAvatarImg = document.getElementById("headerAvatarImg");
+    const sideAvatarFrame = document.getElementById("sideAvatarFrame");
+    const sideAvatarImg = document.getElementById("sideAvatarImg");
+    const assistantDisplayName = document.getElementById("assistantDisplayName");
+    const sideCharacterName = document.getElementById("sideCharacterName");
+    const sideCharacterTag = document.getElementById("sideCharacterTag");
+    const avatarPresetsGrid = document.getElementById("avatarPresetsGrid");
+    const avatarFileInput = document.getElementById("avatarFileInput");
+    const avatarUrlInput = document.getElementById("avatarUrlInput");
+    const applyAvatarUrlBtn = document.getElementById("applyAvatarUrlBtn");
+    const personaNameInput = document.getElementById("personaNameInput");
+    const personaPromptInput = document.getElementById("personaPromptInput");
+    const savePersonaBtn = document.getElementById("savePersonaBtn");
+    const resetPersonaBtn = document.getElementById("resetPersonaBtn");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.getElementById("chatForm");
+    const chatImageInput = document.getElementById("chatImageInput");
+    const attachImgBtn = document.getElementById("attachImgBtn");
+    const imgPreviewBar = document.getElementById("imgPreviewBar");
+    const messageInput = document.getElementById("messageInput");
+    const voiceInputBtn = document.getElementById("voiceInputBtn");
+    const sendMessageBtn = document.getElementById("sendMessageBtn");
+    const sendBtnLabel = document.getElementById("sendBtnLabel");
+    const sendBtnIcon = document.getElementById("sendBtnIcon");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const quickChipsBar = document.getElementById("quickPromptsBar");
+    const bgUrlInput = document.getElementById("bgUrlInput");
+    const bgFileInput = document.getElementById("bgFileInput");
+    const dimSlider = document.getElementById("dimSlider");
+    const dimValueLabel = document.getElementById("dimValueLabel");
+    const saveBgBtn = document.getElementById("saveBgBtn");
+    const resetBgBtn = document.getElementById("resetBgBtn");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const chatModelSelect = document.getElementById("chatModelSelect");
+    const imageModelSelect = document.getElementById("imageModelSelect");
+    const refreshModelsBtn = document.getElementById("refreshModelsBtn");
+    const toggleKeyVisibilityBtn = document.getElementById("toggleKeyVisibilityBtn");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const clearKeyBtn = document.getElementById("clearKeyBtn");
+
+    let conversationHistory = [];
+    let currentGlassTheme = "purple";
+    let currentMode = "chat";
+    let activeModalImageSrc = "";
+    let toastTimer = null;
+    let attachedImage = null; // { mimeType, data, dataUrl }
+
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+    let baseInputBeforeSpeech = "";
+
+    function safeSetStorage(key, value) {
+      try { localStorage.setItem(key, value); return true; } catch { return false; }
+    }
+
+    function compressImageFile(file, maxW, maxH, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showToast(text, isError = false) {
+      if (!toastBox) return;
+      clearTimeout(toastTimer);
+      toastBox.textContent = text;
+      toastBox.classList.remove("hidden");
+      toastBox.classList.toggle("border-rose-300/70", isError);
+      toastTimer = setTimeout(() => toastBox.classList.add("hidden"), 3200);
+    }
+
+    function updateKeyStatusBadge() {
+      const hasKey = Boolean((localStorage.getItem(STORAGE_KEYS.apiKey) || "").trim());
+      keyStatusBadge.textContent = hasKey ? "Ключ активний ✨" : "Потрібен ключ";
+    }
+
+    function switchTab(tabName) {
+      if (!tabPanels[tabName]) return;
+      Object.entries(tabPanels).forEach(([k, p]) => p.classList.toggle("hidden", k !== tabName));
+      tabButtons.forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle("tab-pill-active", active);
+        b.classList.toggle("glass-pill", !active);
+      });
+    }
+
+    function renderQuickChips() {
+      quickChipsBar.innerHTML = "";
+      (MODE_CHIPS[currentMode] || MODE_CHIPS.chat).forEach((label) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "glass-pill shrink-0 rounded-full px-3 py-1 text-[11px] sm:text-xs font-medium text-white/90 hover:text-white cursor-pointer whitespace-nowrap";
+        btn.textContent = label;
+        btn.addEventListener("click", () => { messageInput.value = label; messageInput.focus(); });
+        quickChipsBar.appendChild(btn);
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode === "code" ? "code" : "chat";
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        const active = b.dataset.mode === currentMode;
+        b.classList.toggle("mode-pill-active", active);
+        b.classList.toggle("glass-pill", !active);
+      });
+      sendBtnLabel.textContent = currentMode === "code" ? "Написати код" : "Надіслати";
+      sendBtnIcon.textContent = currentMode === "code" ? "💻" : "💌";
+      renderQuickChips();
+    }
+
+    function applyGlassAppearance(themeKey, opacityPercent, blurPx) {
+      const theme = GLASS_THEMES[themeKey] ? themeKey : "purple";
+      currentGlassTheme = theme;
+      const cfg = GLASS_THEMES[theme];
+      const op = Math.min(85, Math.max(0, Number(opacityPercent)));
+      const blur = Math.min(36, Math.max(0, Number(blurPx)));
+      const scaleFactor = theme === "clear" ? 0.35 : 1;
+      const root = document.documentElement.style;
+      root.setProperty("--bubble-bg", `rgba(${cfg.rgbMain}, ${((op / 100) * scaleFactor).toFixed(3)})`);
+      root.setProperty("--bubble-sub", `rgba(${cfg.rgbSub}, ${Math.max(0.02, (op / 100) * 0.82 * scaleFactor).toFixed(3)})`);
+      root.setProperty("--bubble-border", cfg.border);
+      root.setProperty("--bubble-glow", cfg.glow);
+      root.setProperty("--accent-from", cfg.accentFrom);
+      root.setProperty("--accent-via", cfg.accentVia);
+      root.setProperty("--accent-to", cfg.accentTo);
+      root.setProperty("--user-bubble-bg", cfg.userBubble);
+      root.setProperty("--bubble-blur", `${blur}px`);
+      quickOpacitySlider.value = String(op);
+      quickOpacityValue.textContent = `${op}%`;
+      quickBlurSlider.value = String(blur);
+      quickBlurValue.textContent = `${blur}px`;
+      safeSetStorage(STORAGE_KEYS.glassTheme, theme);
+      safeSetStorage(STORAGE_KEYS.glassOpacity, String(op));
+      safeSetStorage(STORAGE_KEYS.glassBlur, String(blur));
+    }
+
+    function applyFontAppearance(fontKey, sizeKey) {
+      const fontCfg = FONT_OPTIONS[fontKey] || FONT_OPTIONS.nunito;
+      const chosenSize = FONT_SIZE_OPTIONS[sizeKey] ? sizeKey : "medium";
+      document.documentElement.style.setProperty("--app-font", fontCfg.stack);
+      document.documentElement.style.setProperty("--app-display-font", fontCfg.displayStack);
+      document.documentElement.style.setProperty("--chat-font-size", FONT_SIZE_OPTIONS[chosenSize]);
+      document.body.classList.toggle("font-caveat", fontCfg.id === "caveat");
+      quickFontSelect.value = fontCfg.id;
+      safeSetStorage(STORAGE_KEYS.fontFamily, fontCfg.id);
+      safeSetStorage(STORAGE_KEYS.fontSize, chosenSize);
+    }
+
+    function renderFontCards() {
+      fontCardsGrid.innerHTML = "";
+      Object.values(FONT_OPTIONS).forEach((f) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.fontFamily = f.stack;
+        btn.className = "font-card glass-pill rounded-[1.35rem] p-3.5 text-left flex flex-col gap-1.5 border border-white/20 cursor-pointer";
+        btn.innerHTML = `<div class="text-xs font-bold text-white">${f.name}</div><div class="text-base text-white">${f.sample}</div>`;
+        btn.addEventListener("click", () => applyFontAppearance(f.id, localStorage.getItem(STORAGE_KEYS.fontSize) || "medium"));
+        fontCardsGrid.appendChild(btn);
+      });
+    }
+
+    function applyAnimeBackground(rawBg, dimPercent) {
+      const dim = Math.min(85, Math.max(0, Number(dimPercent)));
+      const cleaned = (rawBg || "").trim();
+      document.documentElement.style.setProperty("--anime-bg-image", cleaned ? `url("${cleaned.replace(/"/g, "%22")}")` : DEFAULT_BG_CSS);
+      document.documentElement.style.setProperty("--anime-dim", (dim / 100).toFixed(2));
+      dimSlider.value = String(dim);
+      dimValueLabel.textContent = `${dim}%`;
+    }
+
+    function applyAvatarImage(src) {
+      const finalSrc = (src || "").trim() || AVATAR_PRESETS[0].src;
+      headerAvatarImg.src = finalSrc;
+      sideAvatarImg.src = finalSrc;
+      floatingAvatarImg.src = finalSrc;
+    }
+
+    function applyPersonaUI(name, prompt, tag) {
+      const cleanName = (name || "").trim() || DEFAULT_PERSONA.name;
+      assistantDisplayName.textContent = cleanName;
+      sideCharacterName.textContent = cleanName;
+      sideCharacterTag.textContent = (tag || "").trim() || DEFAULT_PERSONA.tag;
+      personaNameInput.value = cleanName;
+      personaPromptInput.value = (prompt || "").trim() || DEFAULT_PERSONA.prompt;
+    }
+
+    function renderAvatarPresets() {
+      avatarPresetsGrid.innerHTML = "";
+      AVATAR_PRESETS.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "avatar-preset-card glass-pill rounded-[1.35rem] p-2.5 flex flex-col items-center gap-2 border border-white/20 cursor-pointer";
+        btn.innerHTML = `<img src="${p.src}" alt="${p.label}" class="w-16 h-16 rounded-2xl object-cover" /><span class="text-xs font-semibold text-white">${p.label}</span>`;
+        btn.addEventListener("click", () => {
+          applyAvatarImage(p.src);
+          safeSetStorage(STORAGE_KEYS.avatarSrc, p.src);
+          showToast(`Аватарку «${p.label}» обрано! ✨`);
+        });
+        avatarPresetsGrid.appendChild(btn);
+      });
+    }
+
+    function formatMessageSafe(rawText) {
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const blocks = [];
+      const text = rawText.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = blocks.length;
+        const cleanLang = (lang || "code").toLowerCase();
+        const isHtml = cleanLang === "html" || cleanLang === "htm" || cleanLang === "svg";
+        blocks.push(`<div class="code-block-wrap" data-lang="${esc(cleanLang)}"><div class="code-block-header"><span>${esc(cleanLang)}</span><div class="flex gap-1.5">${isHtml ? '<button type="button" class="preview-code-btn px-2 py-0.5 rounded-full bg-emerald-500/30 text-white cursor-pointer">▶️ Переглянути</button>' : ''}<button type="button" class="download-code-btn px-2 py-0.5 rounded-full bg-sky-500/25 text-white cursor-pointer">⬇️ Скачати</button><button type="button" class="copy-code-btn px-2 py-0.5 rounded-full bg-white/15 text-white cursor-pointer">Копіювати</button></div></div><pre><code>${esc(code.replace(/\n$/, ""))}</code></pre></div>`);
+        return `@@CODE_${idx}@@`;
+      });
+      let html = esc(text).replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>').replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+      blocks.forEach((b, i) => { html = html.replace(`@@CODE_${i}@@`, b); });
+      return html;
+    }
+
+    function appendBubbleMessage(text, sender, imageDataUrl = "") {
+      const isUser = sender === "user";
+      const wrap = document.createElement("div");
+      wrap.className = isUser
+        ? "msg-animate chat-bubble-text max-w-[88%] sm:max-w-[76%] self-end rounded-[1.6rem] rounded-tr-sm px-4 py-3 text-white user-bubble"
+        : "msg-animate chat-bubble-text max-w-[92%] sm:max-w-[84%] self-start rounded-[1.6rem] rounded-tl-sm px-4 py-3 text-white/95 glass-bubble";
+      if (imageDataUrl) {
+        const img = document.createElement("img");
+        img.src = imageDataUrl;
+        img.alt = "Прикріплене фото";
+        img.className = "max-h-52 rounded-xl object-cover mb-2 border border-white/25 cursor-pointer";
+        img.addEventListener("click", () => {
+          activeModalImageSrc = imageDataUrl;
+          imageModalImg.src = imageDataUrl;
+          imageModalCaption.textContent = "Прикріплене фото";
+          imageModal.classList.remove("hidden");
+        });
+        wrap.appendChild(img);
+      }
+      const content = document.createElement("div");
+      content.className = "msg-content";
+      if (isUser) content.textContent = text;
+      else content.innerHTML = formatMessageSafe(text);
+      wrap.appendChild(content);
+      chatMessages.appendChild(wrap);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return content;
+    }
+
+    function clearAttachedImage() {
+      attachedImage = null;
+      if (chatImageInput) chatImageInput.value = "";
+      if (imgPreviewBar) {
+        imgPreviewBar.innerHTML = "";
+        imgPreviewBar.classList.add("hidden");
+        imgPreviewBar.classList.remove("flex");
+      }
+    }
+
+    function persistChatHistory() { safeSetStorage(STORAGE_KEYS.chatHistory, JSON.stringify(conversationHistory.slice(-40))); }
+
+    function renderSavedChatHistory() {
+      chatMessages.innerHTML = "";
+      if (!conversationHistory.length) {
+        appendBubbleMessage("Привітик! Я **Ріас** — твоя аніме-помічниця. ✨", "assistant");
+        return;
+      }
+      conversationHistory.forEach((m) => {
+        const parts = Array.isArray(m?.parts) ? m.parts : [];
+        const textPart = parts.find((p) => typeof p?.text === "string")?.text || "";
+        const inlinePart = parts.find((p) => p?.inlineData?.data);
+        const imgUrl = inlinePart ? `data:${inlinePart.inlineData.mimeType || "image/jpeg"};base64,${inlinePart.inlineData.data}` : "";
+        appendBubbleMessage(textPart, m.role === "user" ? "user" : "assistant", imgUrl);
+      });
+    }
+
+    async function sendToGeminiText(userPrompt, isCodeMode, imagePayload = null) {
+      const savedKey = (localStorage.getItem(STORAGE_KEYS.apiKey) || apiKeyInput.value || "").trim();
+      if (!savedKey) { switchTab("key"); showToast("Встав Gemini API ключ!", true); return; }
+      const activeModel = localStorage.getItem(STORAGE_KEYS.chatModel) || chatModelSelect.value;
+      const baseSystemPrompt = (localStorage.getItem(STORAGE_KEYS.personaPrompt) || personaPromptInput.value || "").trim() || DEFAULT_PERSONA.prompt;
+      const systemPrompt = isCodeMode ? `${baseSystemPrompt}\n\nПиши повний робочий код у \`\`\` блоках.` : baseSystemPrompt;
+      const promptText = userPrompt || (imagePayload ? "Проаналізуй це фото тесту та дай чітку відповідь." : "");
+      const userParts = [{ text: promptText }];
+      if (imagePayload?.data) {
+        userParts.push({
+          inlineData: {
+            mimeType: imagePayload.mimeType || "image/jpeg",
+            data: imagePayload.data
+          }
+        });
+      }
+      appendBubbleMessage(promptText, "user", imagePayload?.dataUrl || "");
+      conversationHistory.push({ role: "user", parts: userParts });
+      persistChatHistory();
+      const loadingEl = appendBubbleMessage("🫧 *Ріас замислилась...*", "assistant");
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(savedKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents: conversationHistory })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        const replyText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "Порожня відповідь";
+        conversationHistory.push({ role: "model", parts: [{ text: replyText }] });
+        persistChatHistory();
+        loadingEl.innerHTML = formatMessageSafe(replyText);
+        clearAttachedImage();
+      } catch (err) {
+        conversationHistory.pop();
+        persistChatHistory();
+        loadingEl.innerHTML = formatMessageSafe(`⚠️ \`${err.message}\``);
+      }
+    }
+
+    function minimizeToFloatingAvatar() {
+      const currentAvatar = (headerAvatarImg && headerAvatarImg.src) || "";
+      if (window.electronAPI && typeof window.electronAPI.minimizeToAvatar === "function") {
+        window.electronAPI.minimizeToAvatar(currentAvatar);
+        return;
+      }
+      appShell.classList.add("hidden");
+      floatingAvatarWidget.classList.remove("hidden");
+    }
+
+    function restoreFromFloatingAvatar() {
+      if (window.electronAPI && typeof window.electronAPI.restoreFromAvatar === "function") {
+        window.electronAPI.restoreFromAvatar();
+        return;
+      }
+      floatingAvatarWidget.classList.add("hidden");
+      appShell.classList.remove("hidden");
+    }
+
+    function initFloatingAvatarDrag() {
+      let down = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0;
+      floatingAvatarWidget.addEventListener("pointerdown", (e) => {
+        down = true; moved = false; sx = e.clientX; sy = e.clientY;
+        const r = floatingAvatarWidget.getBoundingClientRect(); ol = r.left; ot = r.top;
+        floatingAvatarWidget.setPointerCapture(e.pointerId);
+      });
+      floatingAvatarWidget.addEventListener("pointermove", (e) => {
+        if (!down) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        if (!moved) return;
+        floatingAvatarWidget.style.left = `${Math.max(4, Math.min(window.innerWidth - 80, ol + dx))}px`;
+        floatingAvatarWidget.style.top = `${Math.max(4, Math.min(window.innerHeight - 80, ot + dy))}px`;
+        floatingAvatarWidget.style.right = "auto"; floatingAvatarWidget.style.bottom = "auto";
+      });
+      floatingAvatarWidget.addEventListener("pointerup", () => {
+        if (!down) return; down = false;
+        if (!moved) restoreFromFloatingAvatar();
+      });
+    }
+
+    function initVoiceInput() {
+      if (!SpeechRecognitionAPI) return;
+      voiceInputBtn.addEventListener("click", () => {
+        if (isRecording && recognition) { recognition.stop(); return; }
+        recognition = new SpeechRecognitionAPI();
+        recognition.lang = "uk-UA";
+        recognition.onstart = () => { isRecording = true; voiceInputBtn.classList.add("recording-pulse"); };
+        recognition.onresult = (e) => { messageInput.value = (messageInput.value + " " + (e.results[0][0]?.transcript || "")).trim(); };
+        recognition.onend = () => { isRecording = false; voiceInputBtn.classList.remove("recording-pulse"); };
+        recognition.start();
+      });
+    }
+
+    function initApp() {
+      renderAvatarPresets();
+      renderFontCards();
+      apiKeyInput.value = localStorage.getItem(STORAGE_KEYS.apiKey) || "";
+      chatModelSelect.value = localStorage.getItem(STORAGE_KEYS.chatModel) || "gemini-3.5-flash-lite";
+      imageModelSelect.value = localStorage.getItem(STORAGE_KEYS.imageModel) || "imagen-4.0-generate-001";
+      applyGlassAppearance(localStorage.getItem(STORAGE_KEYS.glassTheme) || "purple", localStorage.getItem(STORAGE_KEYS.glassOpacity) ?? "44", localStorage.getItem(STORAGE_KEYS.glassBlur) ?? "18");
+      applyFontAppearance(localStorage.getItem(STORAGE_KEYS.fontFamily) || "nunito", localStorage.getItem(STORAGE_KEYS.fontSize) || "medium");
+      applyAnimeBackground(localStorage.getItem(STORAGE_KEYS.bgUrl) || "", localStorage.getItem(STORAGE_KEYS.bgDim) ?? "22");
+      applyPersonaUI(localStorage.getItem(STORAGE_KEYS.personaName) || DEFAULT_PERSONA.name, localStorage.getItem(STORAGE_KEYS.personaPrompt) || DEFAULT_PERSONA.prompt, localStorage.getItem(STORAGE_KEYS.personaTag) || DEFAULT_PERSONA.tag);
+      applyAvatarImage(localStorage.getItem(STORAGE_KEYS.avatarSrc) || AVATAR_PRESETS[0].src);
+      updateKeyStatusBadge();
+      try { const h = JSON.parse(localStorage.getItem(STORAGE_KEYS.chatHistory) || "[]"); if (Array.isArray(h)) conversationHistory = h; } catch {}
+      renderSavedChatHistory();
+      setMode("chat");
+      switchTab("chat");
+    }
+
+    tabButtons.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    minimizeToAvatarBtn.addEventListener("click", minimizeToFloatingAvatar);
+    if (minWinBtn) minWinBtn.addEventListener("click", () => window.electronAPI?.minimizeWindow?.());
+    if (maxWinBtn) maxWinBtn.addEventListener("click", () => window.electronAPI?.toggleMaximize?.());
+    closeAppBtn.addEventListener("click", () => { if (window.electronAPI?.closeApp) window.electronAPI.closeApp(); else window.close(); });
+
+    const pinBtn = document.getElementById("pinBtn");
+    let isPinned = false;
+    if (pinBtn) {
+      pinBtn.addEventListener("click", () => {
+        isPinned = !isPinned;
+        pinBtn.style.opacity = isPinned ? "1" : "0.55";
+        pinBtn.style.boxShadow = isPinned ? "0 0 10px rgba(236, 72, 153, 0.7)" : "none";
+        window.electronAPI?.toggleAlwaysOnTop?.(isPinned);
+      });
+    }
+
+    toggleCompactBtn.addEventListener("click", () => document.body.classList.toggle("compact-mode"));
+    toggleQuickBarBtn.addEventListener("click", () => quickGlassBar.classList.toggle("hidden"));
+    closeImageModalBtn.addEventListener("click", () => imageModal.classList.add("hidden"));
+    modalDownloadImgBtn.addEventListener("click", () => {
+      if (!activeModalImageSrc) return;
+      const a = document.createElement("a");
+      a.href = activeModalImageSrc;
+      a.download = "rias-ai-image.jpg";
+      a.click();
+    });
+    closeCodePreviewBtn.addEventListener("click", () => { codePreviewModal.classList.add("hidden"); codePreviewFrame.srcdoc = ""; });
+    document.querySelectorAll(".theme-swatch").forEach((b) => b.addEventListener("click", () => applyGlassAppearance(b.dataset.theme, quickOpacitySlider.value, quickBlurSlider.value)));
+    quickOpacitySlider.addEventListener("input", () => applyGlassAppearance(currentGlassTheme, quickOpacitySlider.value, quickBlurSlider.value));
+    quickBlurSlider.addEventListener("input", () => applyGlassAppearance(currentGlassTheme, quickOpacitySlider.value, quickBlurSlider.value));
+    quickFontSelect.addEventListener("change", () => applyFontAppearance(quickFontSelect.value, localStorage.getItem(STORAGE_KEYS.fontSize) || "medium"));
+    document.querySelectorAll(".font-size-btn").forEach((b) => b.addEventListener("click", () => applyFontAppearance(localStorage.getItem(STORAGE_KEYS.fontFamily) || "nunito", b.dataset.fontSize)));
+
+    avatarFileInput.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const compressed = await compressImageFile(f, 256, 256, 0.82);
+        applyAvatarImage(compressed);
+        safeSetStorage(STORAGE_KEYS.avatarSrc, compressed);
+        showToast("Аватарку оновлено! ✨");
+      } catch {
+        showToast("Не вдалося обробити аватар", true);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    applyAvatarUrlBtn.addEventListener("click", () => { const u = avatarUrlInput.value.trim(); if (!u) return; applyAvatarImage(u); safeSetStorage(STORAGE_KEYS.avatarSrc, u); });
+    document.querySelectorAll(".persona-preset-btn").forEach((b) => b.addEventListener("click", () => { const p = PERSONA_PRESETS[b.dataset.personaPreset]; if (!p) return; applyPersonaUI(p.name, p.prompt, p.tag); safeSetStorage(STORAGE_KEYS.personaName, p.name); safeSetStorage(STORAGE_KEYS.personaPrompt, p.prompt); safeSetStorage(STORAGE_KEYS.personaTag, p.tag); }));
+    savePersonaBtn.addEventListener("click", () => { safeSetStorage(STORAGE_KEYS.personaName, personaNameInput.value); safeSetStorage(STORAGE_KEYS.personaPrompt, personaPromptInput.value); applyPersonaUI(personaNameInput.value, personaPromptInput.value, sideCharacterTag.textContent); showToast("Збережено! 🎭"); });
+    resetPersonaBtn.addEventListener("click", () => { applyPersonaUI(DEFAULT_PERSONA.name, DEFAULT_PERSONA.prompt, DEFAULT_PERSONA.tag); });
+    dimSlider.addEventListener("input", () => { dimValueLabel.textContent = `${dimSlider.value}%`; applyAnimeBackground(bgUrlInput.value || localStorage.getItem(STORAGE_KEYS.bgUrl) || "", dimSlider.value); });
+
+    bgFileInput.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const compressed = await compressImageFile(f, 1280, 720, 0.78);
+        applyAnimeBackground(compressed, dimSlider.value);
+        safeSetStorage(STORAGE_KEYS.bgUrl, compressed);
+        safeSetStorage(STORAGE_KEYS.bgDim, dimSlider.value);
+        showToast("Фон оновлено! 🌸");
+      } catch {
+        showToast("Не вдалося обробити фон", true);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    attachImgBtn.addEventListener("click", () => chatImageInput?.click());
+    chatImageInput.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const dataUrl = await compressImageFile(f, 1600, 1600, 0.85);
+        const [meta, base64] = dataUrl.split(",");
+        const mimeType = meta.match(/:(.*?);/)?.[1] || "image/jpeg";
+        attachedImage = { mimeType, data: base64, dataUrl };
+        imgPreviewBar.innerHTML = `<img src="${dataUrl}" alt="Прев'ю фото" class="h-12 w-12 rounded-lg object-cover border border-white/25" /><span class="text-xs text-white/85">Фото готове до аналізу</span><button type="button" id="clearImgBtn" class="text-xs px-2 py-1 rounded-full bg-white/15 hover:bg-rose-500/50 cursor-pointer">Прибрати</button>`;
+        imgPreviewBar.classList.remove("hidden");
+        imgPreviewBar.classList.add("flex");
+        document.getElementById("clearImgBtn")?.addEventListener("click", clearAttachedImage);
+      } catch {
+        showToast("Не вдалося завантажити фото", true);
+      }
+    });
+
+    saveBgBtn.addEventListener("click", () => { applyAnimeBackground(bgUrlInput.value, dimSlider.value); if (bgUrlInput.value.trim()) safeSetStorage(STORAGE_KEYS.bgUrl, bgUrlInput.value.trim()); safeSetStorage(STORAGE_KEYS.bgDim, dimSlider.value); showToast("Фон збережено! 🌸"); });
+    resetBgBtn.addEventListener("click", () => { bgUrlInput.value = ""; localStorage.removeItem(STORAGE_KEYS.bgUrl); applyAnimeBackground("", 22); });
+    toggleKeyVisibilityBtn.addEventListener("click", () => { apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password"; });
+    saveKeyBtn.addEventListener("click", () => { safeSetStorage(STORAGE_KEYS.apiKey, apiKeyInput.value.trim()); safeSetStorage(STORAGE_KEYS.chatModel, chatModelSelect.value); safeSetStorage(STORAGE_KEYS.imageModel, imageModelSelect.value); updateKeyStatusBadge(); showToast("Ключ збережено! 🔑"); });
+    clearKeyBtn.addEventListener("click", () => { apiKeyInput.value = ""; localStorage.removeItem(STORAGE_KEYS.apiKey); updateKeyStatusBadge(); });
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const t = messageInput.value.trim();
+      if (!t && !attachedImage) return;
+      messageInput.value = "";
+      await sendToGeminiText(t, currentMode === "code", attachedImage);
+    });
+    clearChatBtn.addEventListener("click", () => { conversationHistory = []; localStorage.removeItem(STORAGE_KEYS.chatHistory); clearAttachedImage(); renderSavedChatHistory(); });
+    document.addEventListener("click", (e) => {
+      const jump = e.target.closest("[data-jump-tab]"); if (jump) switchTab(jump.dataset.jumpTab);
+      const copy = e.target.closest(".copy-code-btn"); if (copy) { const code = copy.closest(".code-block-wrap")?.querySelector("code")?.textContent || ""; navigator.clipboard?.writeText(code); copy.textContent = "Скопійовано!"; }
+      const prev = e.target.closest(".preview-code-btn"); if (prev) { codePreviewFrame.srcdoc = prev.closest(".code-block-wrap")?.querySelector("code")?.textContent || ""; codePreviewModal.classList.remove("hidden"); }
+    });
+
+    initVoiceInput();
+    initFloatingAvatarDrag();
+
+    const resizeHandle = document.getElementById("resizeHandle");
+    if (resizeHandle) {
+      let resizing = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      resizeHandle.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        resizing = true;
+        lastX = e.screenX;
+        lastY = e.screenY;
+        resizeHandle.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+
+      resizeHandle.addEventListener("pointermove", (e) => {
+        if (!resizing) return;
+        const dx = e.screenX - lastX;
+        const dy = e.screenY - lastY;
+        lastX = e.screenX;
+        lastY = e.screenY;
+        if (dx !== 0 || dy !== 0) {
+          window.electronAPI?.resizeBy?.(dx, dy);
+        }
+      });
+
+      resizeHandle.addEventListener("pointerup", () => {
+        resizing = false;
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
